@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết sản phẩm</title>
+    <style>
+        body {
+            width: 80%;
+            margin: 20px auto;
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .product-info {
+            border: 1px solid #999;
+            padding: 20px;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+        }
+        .product-info p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .btn-back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 8px 15px;
+            background-color: #007BFF;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+        .price {
+            font-weight: bold;
+            color: #E53935;
+        }
+    </style>
+</head>
+<body>
+<h2>Chi tiết sản phẩm</h2>
+<div class="product-info" id="productInfo">
+</div>
+<a href="index.html" class="btn-back">Trở lại</a>
+
+<script>
+    const apiUrl = 'http://localhost:3000/products';
+
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    function formatPrice(price) {
+        return Number(price).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function loadProduct() {
+        const id = getQueryParam('id');
+        if(!id) {
+            document.getElementById('productInfo').innerHTML = '<p>Sản phẩm không tồn tại.</p>';
+            return;
+        }
+
+        fetch(`${apiUrl}/${id}`)
+            .then(response => {
+                if(!response.ok) throw new Error('Sản phẩm không tồn tại');
+                return response.json();
+            })
+            .then(product => {
+                const div = document.getElementById('productInfo');
+                div.innerHTML = `
+                        <p><strong>Tên sản phẩm:</strong> ${product.title}</p>
+                        <p><strong>Giá:</strong> <span class="price">${formatPrice(product.price)}</span></p>
+                        <p><strong>Mô tả:</strong> ${product.description}</p>
+                    `;
+            })
+            .catch(err => {
+                document.getElementById('productInfo').innerHTML = `<p>${err.message}</p>`;
+            });
+    }
+
+    loadProduct();
+</script>
+</body>
+</html>

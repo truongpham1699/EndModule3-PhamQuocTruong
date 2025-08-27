@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cập nhật sản phẩm</title>
+    <style>
+        body {
+            width: 80%;
+            margin: 20px auto;
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        form {
+            border: 1px solid #999;
+            padding: 20px;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+        textarea {
+            resize: vertical;
+        }
+        .buttons {
+            margin-top: 20px;
+        }
+        button, a.btn-back {
+            padding: 8px 15px;
+            border-radius: 4px;
+            border: none;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button.edit {
+            background-color: #007BFF; /* xanh dương */
+        }
+        a.btn-back {
+            background-color: #6c757d; /* xám */
+        }
+    </style>
+</head>
+<body>
+<h2>Cập nhật sản phẩm</h2>
+<form id="editForm">
+    <label for="title">Tên sản phẩm:</label>
+    <input type="text" id="title" required>
+
+    <label for="price">Giá:</label>
+    <input type="text" id="price" required>
+
+    <label for="description">Mô tả:</label>
+    <textarea id="description" rows="4" required></textarea>
+
+    <div class="buttons">
+        <button type="submit" class="edit">Sửa</button>
+        <a href="products.html" class="btn-back">Trở lại</a>
+    </div>
+</form>
+
+<script>
+    const apiUrl = 'http://localhost:3000/products';
+
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    function formatPrice(price) {
+        return Number(price).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    const form = document.getElementById('editForm');
+    const id = getQueryParam('id');
+
+    if(!id) {
+        alert('Sản phẩm không tồn tại.');
+        window.location.href = 'products.html';
+    }
+
+    // Load dữ liệu hiện tại vào form
+    fetch(`${apiUrl}/${id}`)
+        .then(response => {
+            if(!response.ok) throw new Error('Sản phẩm không tồn tại');
+            return response.json();
+        })
+        .then(product => {
+            document.getElementById('title').value = product.title;
+            document.getElementById('price').value = product.price;
+            document.getElementById('description').value = product.description;
+        })
+        .catch(err => {
+            alert(err.message);
+            window.location.href = 'products.html';
+        });
+
+    // Handle submit form
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const title = document.getElementById('title').value.trim();
+        const price = document.getElementById('price').value.trim();
+        const description = document.getElementById('description').value.trim();
+
+        if(!title || !price || !description) {
+            alert('Vui lòng nhập đầy đủ thông tin.');
+            return;
+        }
+
+        const updatedProduct = { title, price, description };
+
+        fetch(`${apiUrl}/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updatedProduct)
+        })
+            .then(response => {
+                if(!response.ok) throw new Error('Cập nhật thất bại');
+                return response.json();
+            })
+            .then(data => {
+                alert(`Cập nhật thành công!\nTên: ${data.title}\nGiá: ${formatPrice(data.price)}`);
+            })
+            .catch(err => alert(err.message));
+    });
+</script>
+</body>
+</html>
